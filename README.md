@@ -1,0 +1,40 @@
+> Read [.agents/skills/vibelang-factory/SKILL.md](.agents/skills/vibelang-factory/SKILL.md). Build VibeLang with a diagnostics-only compiler. Run both examples, show what changed and verify the difference.
+
+# VibeLang Factory
+
+A single-file compiler with ordered syntax and validation plugins, mapped diagnostics and real TypeScript checking.
+
+## Run it
+
+Use Node 24 and Bun 1.4.5.
+
+```sh
+bun install --frozen-lockfile --ignore-scripts
+bun run compile
+bun run test
+node factory.mjs start
+node factory.mjs start --product products/check.json
+```
+
+Each command after the tests builds in a fresh workspace, runs Smithers CI and prints a working example. The generated compiler uses unmodified TypeScript 6.0.3. The demo lowers a publish syntax form, emits JavaScript when allowed, and maps a type error back to its original offset. The independent gate compares valid output against TypeScript and checks phase order and invalid input.
+
+| Profile | Actions | What is available |
+| --- | ---: | --- |
+| [Default](products/default.json) | 13 | Recorded and runnable offline |
+| [check](products/check.json) | 13 | Changes three actions and shares ten |
+| [vibelang architecture](products/repository.json) | 58 | 18 independent test requests ready, 18 implementations to author |
+
+The recorded compiler accepts one virtual input and trusted in-process plugins. It omits project references, watch, editor and runtime integration. The factory host separately uses the earlier published VibeLang compiler for Factory.vibe.
+
+## Build the wider architecture
+
+[Browse the source-linked modules](docs/architecture.md) and edit the [Markdown prompts](prompts). Inspect the work before dispatching any author.
+
+```sh
+node factory.mjs build --product products/repository.json --interfaces
+node factory.mjs plan --product products/repository.json --packets .vibe/requests
+```
+
+The first command replays the tested interface in isolation. The second exports ready requests without invoking a model. Follow [the author guide](docs/author.md) to supply answers and record them. An unfinished build fails CI. No repository-wide parity is claimed.
+
+[Smithers graph](Factory.vibe) · [Acceptance checks](checks/accept.mjs) · [Provenance](NOTICE.md)

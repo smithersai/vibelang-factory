@@ -1,0 +1,8 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import {check} from "../src/contracts.mjs"
+test("validate before invoking",()=>{
+ const valid={name:"lower",phase:"syntax",transform:()=>[]}
+ assert.equal(check(valid),valid)
+ for(const delta of [{name:""},{phase:"other"},{forms:[3]},{transform:null}])assert.throws(()=>check({...valid,...delta}))
+})

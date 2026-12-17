@@ -1,0 +1,5 @@
+export function check(p) {
+ if(!p||typeof p.name!=="string"||!p.name.trim()||!["syntax","validation"].includes(p.phase)||typeof p.transform!=="function")throw TypeError("Invalid plugin")
+ for(const k of ["forms","before","after"])if(k in p&&(!Array.isArray(p[k])||p[k].some(v=>typeof v!=="string"||!v.trim())))throw TypeError("Invalid "+k)
+ return p
+}

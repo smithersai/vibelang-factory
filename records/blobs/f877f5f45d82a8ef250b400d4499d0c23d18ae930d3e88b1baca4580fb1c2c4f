@@ -1,0 +1,10 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import {apply} from "../src/edits.mjs"
+test("UTF16 composition and ambiguous edits",()=>{
+ const a=apply("🌳xy",[{start:2,end:3,text:"long"}])
+ assert.equal(a.text,"🌳longy");assert.deepEqual(a.map,[0,1,2,2,2,2,3,4])
+ const b=apply(a.text,[{start:2,end:6,text:""},{start:7,end:7,text:"!"}],a.map)
+ assert.deepEqual(b,{text:"🌳y!",map:[0,1,3,4,4]})
+ assert.throws(()=>apply("abc",[{start:0,end:2,text:""},{start:1,end:2,text:"?"}]))
+})

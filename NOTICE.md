@@ -1,0 +1,7 @@
+# Sources and records
+
+The runtime is vendored from [Chat App Factory](https://github.com/smithersai/chat-app-factory/tree/aa7483a2f5357a3ffc686b501e2e2825120e1ace). It adapts the MIT-licensed [Guillotine Factory](https://github.com/evmts/guillotine-factory/tree/d65386a80f93f97f83a625001dbba233d48e215a) and [Apron Client Factory](https://github.com/smithersai/apron-client-factory/tree/fbc68ff6982ff6528c94a00768968df6a1513ea3). AgentFiles and GenerationEvidence come from [Smithers](https://github.com/smithersai/smithers/tree/8ad0d313f5a017ee075641e4447ab3b37b6032da), under [its license](library/LICENSE). Compilation redirects the local AgentAction import to the package export.
+
+The portable manifest records individual Smithers actions, one UTF-8 file each. Interactive Codex authored answers against the request packets after reading their upstream inputs. The session identity describes the authoring method. No provider attestation, model spend or interactive writing time is inferred from record durations. Source changes during development were tested before recording the selected answers. The records describe those answers and exclude development attempts. The two small builds have individual test and source records. The repository profiles have contract and interface-test records only. No client binaries or upstream repository source snapshots are bundled.
+
+Trust a reviewed Git revision. The adjacent digest detects corruption relative to that revision. A replacement manifest and digest from an untrusted source cannot authenticate themselves.

@@ -1,0 +1,19 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import {check} from "../src/contracts.mjs"
+test("validate before invoking",()=>{
+ const valid={name:"lower",phase:"syntax",transform:()=>[]}
+ assert.equal(check(valid),valid)
+ for(const delta of [{name:""},{phase:"other"},{forms:[3]},{transform:null}])assert.throws(()=>check({...valid,...delta}))
+})
+
+import {ports,connect} from "../src/contracts.mjs"
+test("all declared API methods are required and receivers stay bound",()=>{
+ const stub=Object.fromEntries(Object.entries(ports).map(([id,names])=>[id,Object.fromEntries(names.map(method=>[method,()=>id]))]))
+ const connected=connect(stub)
+ assert.equal(Object.keys(connected).length,15)
+ for(const [id,names] of Object.entries(ports)){
+  for(const method of names)assert.equal(connected[id][method]({}),id)
+  assert.throws(()=>connect({...stub,[id]:{}}))
+ }
+})

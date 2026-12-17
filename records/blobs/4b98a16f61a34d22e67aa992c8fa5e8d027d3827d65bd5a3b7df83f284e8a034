@@ -1,0 +1,23 @@
+import ts from "typescript"
+import {order} from "./plugins.mjs"
+import {apply} from "./edits.mjs"
+import settings from "../settings.json" with {type:"json"}
+import path from "node:path"
+export function compile(input,plugins=[]){
+ let view=apply(input,[])
+ for(const p of order(plugins))view=apply(view.text,p.transform(view.text),view.map)
+ const target=ts.ScriptTarget[settings.target]
+ if(typeof target!=="number")throw Error("Unknown TypeScript output target")
+ const opts={target,module:ts.ModuleKind.ESNext,strict:true,types:[],skipLibCheck:true,noResolve:true,noEmitOnError:true,ignoreConfigFile:true}
+ const file=path.resolve("entry.ts")
+ const host=ts.createCompilerHost(opts),lib=path.dirname(ts.getDefaultLibFilePath(opts))
+ const allowed=f=>path.dirname(path.resolve(f))===lib&&/^lib[.\w-]*\.d\.ts$/.test(path.basename(f))
+ const source=f=>path.resolve(f)===file?view.text:allowed(f)?ts.sys.readFile(f):undefined
+ host.fileExists=f=>path.resolve(f)===file||allowed(f)&&ts.sys.fileExists(f)
+ host.readFile=source
+ host.getSourceFile=(f,version)=>{const s=source(f);return s===undefined?undefined:ts.createSourceFile(f,s,version,true)}
+ const program=ts.createProgram([file],opts,host)
+ const diagnostics=ts.getPreEmitDiagnostics(program).map(d=>({code:d.code,message:ts.flattenDiagnosticMessageText(d.messageText,"\n"),offset:view.map[d.start??0]??0}))
+ let js=""
+ return {js,diagnostics}
+}

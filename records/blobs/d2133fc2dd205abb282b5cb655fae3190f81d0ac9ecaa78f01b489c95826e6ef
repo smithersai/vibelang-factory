@@ -1,0 +1,13 @@
+export function apply(text,edits,map=Array.from({length:text.length+1},(_,i)=>i)) {
+ if(map.length!==text.length+1)throw Error("Invalid source map")
+ let out="",at=0;const next=[]
+ function preserve(end){out+=text.slice(at,end);while(at<end)next.push(map[at++])}
+ for(const {start,end,text:insert} of edits){
+ if(!Number.isInteger(start)||!Number.isInteger(end)||start<at||end<start||end>text.length||typeof insert!=="string")throw Error("Invalid edit")
+ preserve(start);out+=insert
+ for(let i=0;i<insert.length;i++)next.push(map[start])
+ at=end
+ }
+ preserve(text.length);next.push(map[at])
+ return {text:out,map:next}
+}

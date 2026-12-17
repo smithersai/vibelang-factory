@@ -1,0 +1,5 @@
+# Integration
+
+Export compile(text,plugins=[]) returning {js,diagnostics} with each diagnostic carrying code, message and original offset. Use order and apply. Read target from settings.json.
+
+[Reference](https://github.com/smithersai/vibelang/tree/042095673dc4f8d3aa0517abac3d497dae801203/packages/compiler/core/build.mjs)

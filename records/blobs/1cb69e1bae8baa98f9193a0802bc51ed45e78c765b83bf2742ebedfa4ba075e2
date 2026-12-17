@@ -1,0 +1,22 @@
+import {check} from "./contracts.mjs"
+export function order(plugins) {
+ const names=new Set(), forms=new Set(),result=[]
+ for(const p of plugins){
+ check(p)
+ if(names.has(p.name))throw Error("Duplicate plugin "+p.name)
+ names.add(p.name)
+ for(const form of p.forms??[]){
+ if(forms.has(form))throw Error("Conflicting form "+form)
+ forms.add(form)
+ }
+ }
+ for(const phase of ["syntax","validation"]){
+ const todo=plugins.filter(p=>p.phase===phase)
+ while(todo.length){
+ const i=todo.findIndex(p=>!todo.some(q=>p.after?.includes(q.name)||q.before?.includes(p.name)))
+ if(i===-1)throw Error("Plugin cycle")
+ result.push(...todo.splice(i,1))
+ }
+ }
+ return result
+}

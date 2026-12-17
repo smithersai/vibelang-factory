@@ -1,0 +1,35 @@
+{
+  "id": "vibelang",
+  "architecture": "modular-compiler",
+  "scope": "repository",
+  "language": "javascript",
+  "files": {
+    "contracts": "src/contracts.mjs",
+    "plugins": "src/plugins.mjs",
+    "edits": "src/edits.mjs",
+    "configuration": "src/configuration.mjs",
+    "ordering": "src/ordering.mjs",
+    "transform": "src/transform.mjs",
+    "mapping": "src/mapping.mjs",
+    "project": "src/project.mjs",
+    "compiler": "src/compiler.mjs",
+    "incremental": "src/incremental.mjs",
+    "runtime": "src/runtime.mjs",
+    "register": "src/register.mjs",
+    "external": "src/external.mjs",
+    "editor": "src/editor.mjs",
+    "lsp": "src/lsp.mjs",
+    "cli": "src/cli.mjs",
+    "scaffold": "src/scaffold.mjs",
+    "editors": "src/editors.mjs",
+    "integration": "src/index.mjs"
+  },
+  "settings": {
+    "target": "ES2022"
+  },
+  "linkSources": true,
+  "choices": {
+    "contracts": "repository",
+    "integration": "repository"
+  }
+}

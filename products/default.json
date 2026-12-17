@@ -1,0 +1,15 @@
+{
+  "id": "vibelang",
+  "architecture": "modular-compiler",
+  "scope": "core",
+  "language": "javascript",
+  "files": {
+    "contracts": "src/contracts.mjs",
+    "plugins": "src/plugins.mjs",
+    "edits": "src/edits.mjs",
+    "integration": "src/index.mjs"
+  },
+  "settings": {
+    "target": "ES2022"
+  }
+}

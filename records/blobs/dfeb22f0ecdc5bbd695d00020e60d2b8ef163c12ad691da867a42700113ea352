@@ -1,0 +1,79 @@
+export function check(p) {
+ if(!p||typeof p.name!=="string"||!p.name.trim()||!["syntax","validation"].includes(p.phase)||typeof p.transform!=="function")throw TypeError("Invalid plugin")
+ for(const k of ["forms","before","after"])if(k in p&&(!Array.isArray(p[k])||p[k].some(v=>typeof v!=="string"||!v.trim())))throw TypeError("Invalid "+k)
+ return p
+}
+
+export const ports=Object.freeze({
+  "configuration": [
+    "load",
+    "resolve"
+  ],
+  "ordering": [
+    "validate",
+    "sort"
+  ],
+  "transform": [
+    "apply",
+    "compose"
+  ],
+  "mapping": [
+    "toSource",
+    "toGenerated"
+  ],
+  "project": [
+    "load",
+    "resolve"
+  ],
+  "compiler": [
+    "check",
+    "emit"
+  ],
+  "incremental": [
+    "invalidate",
+    "rebuild"
+  ],
+  "runtime": [
+    "run",
+    "dispose"
+  ],
+  "register": [
+    "install",
+    "reset"
+  ],
+  "external": [
+    "resolve",
+    "load"
+  ],
+  "editor": [
+    "open",
+    "query"
+  ],
+  "lsp": [
+    "dispatch",
+    "shutdown"
+  ],
+  "cli": [
+    "parse",
+    "main"
+  ],
+  "scaffold": [
+    "create",
+    "validate"
+  ],
+  "editors": [
+    "configure",
+    "detect"
+  ]
+})
+for(const names of Object.values(ports))Object.freeze(names)
+export function connect(modules) {
+ return Object.freeze(Object.fromEntries(Object.entries(ports).map(([id,names])=>{
+ const source=modules[id]
+ const methods=names.map(key=>{
+ if(!Object.hasOwn(modules,id)||typeof source?.[key]!=="function")throw Error("Missing port "+id+"."+key)
+ return [key,source[key].bind(source)]
+ })
+ return [id,Object.freeze(Object.fromEntries(methods))]
+ })))
+}
