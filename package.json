@@ -29,7 +29,7 @@
   "name": "vibelang-factory",
   "scripts": {
     "compile": "node compile.mjs",
-    "test": "node --test tests/*.test.mjs",
+    "test": "node compile.mjs && node --test tests/*.test.mjs",
     "ci": "node factory.mjs ci",
     "plan": "node factory.mjs plan",
     "start": "node factory.mjs start"
