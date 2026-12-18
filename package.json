@@ -18,7 +18,7 @@
     "@smthrs/scorers": "1.0.0-rc.28",
     "@smthrs/step-cache": "1.0.0-rc.28",
     "effect": "4.2.1",
-    "typescript": "7.1.2"
+    "typescript": "6.0.3"
   },
   "devDependencies": {
     "vibelang-runtime": "0.0.16",
