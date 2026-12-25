@@ -38,3 +38,16 @@ node factory.mjs plan --product products/repository.json --packets .vibe/request
 The first command replays the tested interface in isolation. The second exports ready requests without invoking a model. Follow [the author guide](docs/author.md) to supply answers and record them. An unfinished build fails CI. No repository-wide parity is claimed.
 
 [Smithers graph](Factory.vibe) · [Acceptance checks](checks/accept.mjs) · [Provenance](NOTICE.md)
+
+## Check regeneration against upstream
+
+After installing dependencies and compiling the factory, point it at an existing [smithersai/vibelang](https://github.com/smithersai/vibelang) clone. Refresh the remote tracking branch first.
+
+```sh
+git -C ../vibelang fetch origin main
+node tools/reproduce.mjs ../vibelang
+```
+
+This runs the recorded CI build twice in separate empty output directories. A changed, missing or additional generated source file fails the repeat check. The command saves both runs and a `comparison.json` in the printed evidence directory.
+
+The report also compares exact relative paths and Git blob IDs against the fetched upstream commit. It includes recognized source and test extensions, excludes symlinks, dependency directories and local build caches, and lists every difference. Upstream code is never executed. Set `REQUIRE_SOURCE_PARITY=1` to exit with code 2 on any upstream source difference. Reproducing the recorded example alone does not establish full behavioral or source parity.
