@@ -21,12 +21,11 @@ assert.deepEqual(
 )
 const a = compile("@ value: boolean = true", plugins)
 assert.deepEqual(a.diagnostics, [])
-if (a.js)
-  assert.equal(
-    a.js,
-    ts.transpileModule("export const value: boolean = true", {
+const expected = process.argv[2] === "check"
+  ? ""
+  : ts.transpileModule("export const value: boolean = true", {
       compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
-    }).outputText,
-  )
+    }).outputText
+assert.equal(a.js, expected, "Unexpected JavaScript output for the selected compiler profile")
 assert.throws(() => compile("", [...plugins, ...plugins]))
 console.log("verified")

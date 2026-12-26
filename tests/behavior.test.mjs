@@ -338,3 +338,13 @@ test("the factory rejects a profile with integration before the other feature la
     /Declare contracts first and integration last/,
   )
 })
+
+test("the acceptance gate enforces the selected emit policy on valid input", async (t) => {
+  const { gates } = await import("../project.mjs")
+  for (const profile of ["default", "check"]) {
+    const { dir } = await compilerFixture(t, profile)
+    assert.equal(await gates(dir, profiles[profile]).acceptance(), true)
+    const other = profile === "default" ? "check" : "default"
+    await assert.rejects(gates(dir, profiles[other]).acceptance(), /Unexpected JavaScript output/)
+  }
+})

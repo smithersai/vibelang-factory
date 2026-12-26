@@ -64,7 +64,8 @@ export function gates(cwd, product) {
       return count
     },
     async acceptance() {
-      const result = await node(resolve("checks/accept.mjs"))
+      const mode = product.choices?.integration === "check" ? "check" : "emit"
+      const result = await node(resolve("checks/accept.mjs"), mode)
       if (result.trim() !== "verified") throw Error("No acceptance result")
       return true
     },
