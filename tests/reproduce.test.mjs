@@ -46,3 +46,14 @@ test('comparison reads the remote tracking revision and rejects another project'
   git('remote','set-url','origin','https://github.com/test/wrong.git')
   assert.throws(()=>reference(d),/Expected origin/)
 })
+
+test('empty source maps are not considered equal', () => {
+  assert.deepEqual(compare(new Map(), new Map()), {
+    identical: 0,
+    total: 0,
+    missing: [],
+    extra: [],
+    changed: [],
+    equal: false
+  })
+})
