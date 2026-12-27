@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, writeFileSync, symlinkSync, rmSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
@@ -45,6 +45,24 @@ test('comparison reads the remote tracking revision and rejects another project'
   assert.equal(compare(reference(d).files,snapshot(d)).equal,false)
   git('remote','set-url','origin','https://github.com/test/wrong.git')
   assert.throws(()=>reference(d),/Expected origin/)
+})
+
+test('snapshot ignores skipped directories and non-source files', t => {
+  const dir = mkdtempSync(join(tmpdir(),'factory-skip-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  writeFileSync(join(dir,'a.mjs'),'export default 12\n')
+  writeFileSync(join(dir,'notes.md'),'notes')
+  mkdirSync(join(dir,'node_modules'))
+  writeFileSync(join(dir,'node_modules','x.js'),'export default 13\n')
+  assert.deepEqual([...snapshot(dir).keys()],['a.mjs'])
+})
+
+test('comparison is stable for equal maps with different insertion orders', () => {
+  const first = new Map([['a.mjs','one'],['b.mjs','two']])
+  const second = new Map([['b.mjs','two'],['a.mjs','one']])
+  const expected = {identical:2,total:2,missing:[],extra:[],changed:[],equal:true}
+  assert.deepEqual(compare(first,second),expected)
+  assert.deepEqual(compare(second,first),expected)
 })
 
 test('empty source maps are not considered equal', () => {
