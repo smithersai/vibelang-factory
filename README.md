@@ -6,17 +6,23 @@ A single-file compiler with ordered syntax and validation plugins, mapped diagno
 
 ## Run it
 
-Use Node 24 and Bun 1.4.5.
+Use Git, Node 26.15.1 and Bun 1.4.5 to match GitHub CI.
 
 ```sh
 bun install --frozen-lockfile --ignore-scripts
-bun run compile
-bun run test
+bun run verify
+```
+
+GitHub and Smithers both run `bun run verify`. After installation it works offline, compiles the factory, runs its tests and replays both recorded examples without an author. Expect `Verified` before each demo. To rerun either example after compilation, use the corresponding command below.
+
+```sh
 node factory.mjs start
 node factory.mjs start --product products/check.json
 ```
 
-Each command after the tests builds in a fresh workspace, runs Smithers CI and prints a working example. The generated compiler uses unmodified TypeScript 6.0.3. The demo lowers a publish syntax form, emits JavaScript when allowed, and maps a type error back to its original offset. The independent gate compares valid output against TypeScript and checks phase order and invalid input.
+Each generated test file must run at least one passing test. Failures, skips and TODOs fail the unit gate. If verification stops, inspect the first failing command and the run directory printed under `.vibe`. For a failed gate, read `ci-report.json` there, fix the cause and rerun the checks.
+
+The generated compiler uses unmodified TypeScript 6.0.3. The demo lowers a publish syntax form, emits JavaScript when allowed, and maps a type error back to its original offset. The independent gate compares valid output against TypeScript and checks phase order and invalid input.
 
 | Profile | Actions | What is available |
 | --- | ---: | --- |

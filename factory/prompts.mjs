@@ -151,7 +151,8 @@ export async function produce(request, author) {
           },
         )
         proc.stdin.on("error", fail)
-        proc.stdin.end(JSON.stringify({ stepKey, id: step.id, path: step.path, system, task, prompt }) + "\n")
+        const packet = { stepKey, id: step.id, path: step.path, model: author.identity.model, system, task, prompt }
+        proc.stdin.end(JSON.stringify(packet) + "\n")
       })
     } finally {
       author.active--

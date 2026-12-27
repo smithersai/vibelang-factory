@@ -5,7 +5,7 @@ metadata:
   version: "1.0.0"
 ---
 
-Read [the author guide](../../../docs/author.md) and [the architecture map](../../../docs/architecture.md). Use Node 24 and Bun 1.4.5. Run `bun install --frozen-lockfile --ignore-scripts` then `bun run compile`. Start with products/default.json. For a diagnostics-only compiler use products/check.json.
+Read [the author guide](../../../docs/author.md) and [the architecture map](../../../docs/architecture.md). Use Node 26.15.1 and Bun 1.4.5. Run `bun install --frozen-lockfile --ignore-scripts` then `bun run compile`. Start with products/default.json. For a diagnostics-only compiler use products/check.json.
 
 Copy a profile before changing it and pass `--product products/NAME.json` to every command. Run `node factory.mjs plan` before authoring. Review the exact reads and outputs. Run `bun run test` and `node factory.mjs start` for both variants. Verify user-visible behavior and report the output directory, hits, misses, checks and gaps.
 

@@ -10,6 +10,11 @@ export default Flow.make("ci", {
   payload: { run: Schema.String, repo: Schema.String, sha: Schema.String, ref: Schema.String },
   success: Schema.Record(Schema.String, CiJob.Result),
   body: (target) => Node.all({
-    "test": CiJob.make("test", { steps: [{"name":"install","run":"CI=true bun install --frozen-lockfile"},{"name":"check","run":"CI=true bun run test"}] }).call(target)
+    test: CiJob.make("test", {
+      steps: [
+        { name: "install", run: "CI=true bun install --frozen-lockfile --ignore-scripts" },
+        { name: "verify", run: "CI=true bun run verify" }
+      ]
+    }).call(target)
   })
 })

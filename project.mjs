@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process"
 import { promisify } from "node:util"
+import { pathToFileURL } from "node:url"
 import { readdirSync, readFileSync, writeFileSync, copyFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 
@@ -57,11 +58,27 @@ export function gates(cwd, product) {
       return true
     },
     async unit() {
-      const files = readdirSync(join(cwd, "tests")).map((x) => "tests/" + x)
-      const result = await node("--test", "--test-reporter=tap", ...files)
-      const count = Number(result.match(/# pass (\d+)/)?.[1] ?? 0)
-      if (count < files.length || !result.includes("# skipped 0")) throw Error("Missing tests")
-      return count
+      const files = readdirSync(join(cwd, "tests")).map((name) => join("tests", name))
+      if (files.length === 0) throw Error("Missing tests")
+      const result = await node(
+        "--test",
+        "--test-reporter=" + pathToFileURL(resolve("checks/unit-reporter.mjs")).href,
+        "--test-reporter-destination=stdout",
+        "--test-reporter=tap",
+        "--test-reporter-destination=stderr",
+        ...files,
+      )
+      const { summaries, unfinished } = JSON.parse(result)
+      if (unfinished.length) throw Error("Missing tests (skipped or TODO) in " + unfinished.join(", "))
+      const byFile = new Map(summaries)
+      let total = 0
+      for (const file of files) {
+        const counts = byFile.get(file)
+        if (!counts || counts.passed === 0 || counts.passed !== counts.tests)
+          throw Error("Missing tests or unfinished cases in " + file)
+        total += counts.passed
+      }
+      return total
     },
     async acceptance() {
       const mode = product.choices?.integration === "check" ? "check" : "emit"

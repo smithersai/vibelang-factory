@@ -17,7 +17,4 @@ jobs:
         with:
           bun-version: 1.4.5
       - run: bun install --frozen-lockfile --ignore-scripts
-      - run: bun run compile
-      - run: bun run test
-      - run: node factory.mjs start
-      - run: node factory.mjs start --product products/check.json
+      - run: bun run verify
