@@ -305,10 +305,26 @@ test("adjacent replacements retain independent anchors in the prior source map",
   const fixture = await compilerFixture(t)
   const { apply } = await import(fixture.moduleUrl("edits"))
   const prior = Object.freeze([10, 11, 14, 16, 20])
-  assert.deepEqual(apply("abcd", [
+  const first = apply("abcd", [
     { start: 1, end: 2, text: "XY" },
     { start: 2, end: 3, text: "Z" },
-  ], prior), { text: "aXYZd", map: [10, 11, 11, 14, 16, 20] })
+  ], prior)
+  assert.deepEqual(first, { text: "aXYZd", map: [10, 11, 11, 14, 16, 20] })
+
+  // Compose a second edit at every range, including the join and EOF.
+  // Its map into the intermediate text must lead back to the original anchors.
+  for (let start = 0; start <= first.text.length; start++) {
+    for (let end = start; end <= first.text.length; end++) {
+      for (const text of ["", "Q", "🌱"]) {
+        const edits = [{ start, end, text }]
+        const local = apply(first.text, edits)
+        assert.deepEqual(apply(first.text, edits, first.map), {
+          text: first.text.slice(0, start) + text + first.text.slice(end),
+          map: local.map.map((offset) => first.map[offset]),
+        })
+      }
+    }
+  }
 })
 
 test("edits require a prior map with one position per UTF-16 offset including EOF", async (t) => {
