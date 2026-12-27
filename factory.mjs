@@ -12,7 +12,7 @@ async function main() {
     allowPositionals: true,
     options: {
       ...Object.fromEntries(
-        "choice product packets answers agent model jobs limit records out port"
+        "choice product packets answers agent model jobs limit records out"
           .split(" ")
           .map((k) => [k, { type: "string" }]),
       ),
@@ -29,7 +29,6 @@ async function main() {
     "Usage: node factory.mjs plan|build|record|ci|start [--product products/default.json]",
   )
   const product = JSON.parse(read(v.product ?? "products/default.json"))
-  if (v.port) assert(cmd === "start" && Number.isSafeInteger(+v.port) && +v.port > 0 && +v.port <= 65535)
   if (v.choice) {
     product.choices = { ...product.choices }
     for (const pair of v.choice.split(",")) {
@@ -87,6 +86,11 @@ async function main() {
   if (v.out) mkdirSync(outDir, { recursive: false, mode: 0o700 })
   const writeSeedDir = cmd === "record" ? join(outDir, "records") : null
   if (writeSeedDir && !v.cold) cpSync(seedDir, writeSeedDir, { recursive: true })
+  function sealRecords() {
+    const { manifestSha256 } = verifySeedDir(writeSeedDir)
+    save(writeSeedDir + ".identity.json", author.identity)
+    writeFileSync(writeSeedDir + ".sha256", manifestSha256 + "\n", { flag: "wx" })
+  }
   console.log("Run", outDir)
   const result = await runFactory({
     product,
@@ -98,11 +102,20 @@ async function main() {
     testsOnly: v.interfaces ? "interfaces" : v["tests-only"],
     persistArtifacts: v["persist-artifacts"],
     author,
+  }).catch((error) => {
+    // Completed steps are exported individually. Preserve them for the next --records run.
+    if (writeSeedDir && existsSync(join(writeSeedDir, "manifest.json"))) {
+      try {
+        sealRecords()
+        console.error("Partial records", writeSeedDir)
+      } catch (sealError) {
+        console.error("Could not seal partial records:", sealError.message)
+      }
+    }
+    throw error
   })
   if (writeSeedDir) {
-    const { manifestSha256 } = verifySeedDir(writeSeedDir)
-    writeFileSync(writeSeedDir + ".sha256", manifestSha256 + "\n")
-    save(writeSeedDir + ".identity.json", author.identity)
+    sealRecords()
     console.log("Review generated code before CI. Records", writeSeedDir)
   }
   console.log(
@@ -123,11 +136,11 @@ async function main() {
     console.log("Verified", report.checks, Math.round(report.totalMs) + "ms")
     if (cmd === "start") {
       const { start } = await import("./project.mjs")
-      await start(result.workDir, Number(v.port ?? 0))
+      await start(result.workDir)
     }
   }
 }
 main().catch((e) => {
-  console.error(String(e.message || e).slice(0, 1200))
+  console.error(String(e.message || e).slice(0, 3000))
   process.exitCode = 1
 })

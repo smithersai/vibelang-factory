@@ -20,7 +20,6 @@ export async function verify(product, report, launch = false) {
     for (const [path, hash] of Object.entries(files))
       assert.equal(sha256(readFileSync(join(cwd, path))), hash, "Changed input " + path)
   }
-  audit()
   const jobs = gates(cwd, product, launch)
   assert(Object.keys(jobs)[0] === "compile" && Object.keys(jobs).length > 1)
   const plan = verification(Object.keys(jobs).slice(1), Object.keys(files))
@@ -60,12 +59,16 @@ export async function verify(product, report, launch = false) {
     passed: false,
   }
   try {
+    audit()
     await Effect.runPromise(plan.flow.execute({}, { executionId }).pipe(Effect.provide(runtime)))
     assert.deepEqual(Object.keys(checks).sort(), Object.keys(jobs).sort())
     audit()
-    result.totalMs = performance.now()
+    result.totalMs = performance.now() - start
     result.passed = true
     return result
+  } catch (error) {
+    result.error = error?.message ?? String(error)
+    throw error
   } finally {
     result.elapsedMs = performance.now() - start
     writeFileSync(join(cwd, "..", "ci-report.json"), JSON.stringify(result, null, 2) + "\n")

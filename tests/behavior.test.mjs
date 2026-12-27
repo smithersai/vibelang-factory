@@ -27,7 +27,8 @@ const profiles = Object.fromEntries(
 
 function scratch(t) {
   // Keep the temporary generated modules within reach of the installed TypeScript.
-  const dir = mkdtempSync(join(root, ".behavior-"))
+  mkdirSync(join(root, ".vibe"), { recursive: true })
+  const dir = mkdtempSync(join(root, ".vibe", "behavior-"))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   return dir
 }
@@ -36,6 +37,7 @@ function node(cwd, args) {
   return execFileSync(process.execPath, args, {
     cwd,
     env: { HOME: cwd, TMPDIR: cwd },
+    stdio: "pipe",
     encoding: "utf8",
     timeout: 20_000,
   })
@@ -347,4 +349,80 @@ test("the acceptance gate enforces the selected emit policy on valid input", asy
     const other = profile === "default" ? "check" : "default"
     await assert.rejects(gates(dir, profiles[other]).acceptance(), /Unexpected JavaScript output/)
   }
+})
+
+test("a failed recording can resume without the original answer", (t) => {
+  const dir = planFixture(t)
+  plan(dir, "--cold", "--model", "local-fixture", "--packets", "requests")
+  const { stepKey } = readJson(join(dir, "requests", "contracts-test.json"))
+  mkdirSync(join(dir, "answers"))
+  const answer = join(dir, "answers", stepKey + ".txt")
+  writeFileSync(answer, "// first answer\n")
+  const record = (...args) => node(dir, [join(root, "factory.mjs"), "record", "--answers", "answers", ...args])
+  assert.throws(
+    () => record("--cold", "--model", "local-fixture", "--out", "first"),
+    /Answer required for contracts at/,
+  )
+  rmSync(answer)
+  const previous = join(dir, "first", "records")
+  assert.equal(readJson(previous + ".identity.json").model, "local-fixture")
+  assert.throws(() => record("--records", previous, "--out", "second"), /Answer required for contracts at/)
+  const report = readJson(join(dir, "second", "run-report.json"))
+  assert.equal(report.completedSteps.find((step) => step.stepId === "contracts-test")?.cache, "hit")
+})
+
+test("the console demo rejects an unused port option", (t) => {
+  assert.throws(
+    () => node(scratch(t), [join(root, "factory.mjs"), "start", "--port", "8080"]),
+    /Unknown option '--port'/,
+  )
+})
+
+test("the console retains the end of a long diagnostic", (t) => {
+  assert.throws(() => plan(planFixture(t), "--records", "a".repeat(1500)), (error) => {
+    assert.match(error.stderr, /\.sha256'/)
+    return true
+  })
+})
+
+async function verificationFixture(t) {
+  const { runFactory, authorSettings, verify } = await loadRuntime()
+  const outDir = join(scratch(t), "run")
+  const product = profiles.default
+  const report = await runFactory({
+    product,
+    outDir,
+    seedDir: records,
+    expectedSeedDigest: seedDigest,
+    author: authorSettings({}),
+  })
+  return { outDir, report, run: () => verify(product, report) }
+}
+
+test("verification saves the failed gate and the tail of long diagnostic output", async (t) => {
+  const { outDir, report, run } = await verificationFixture(t)
+  writeFileSync(
+    join(report.workDir, "tests", "verbose.test.mjs"),
+    'console.log("extra output".repeat(400))\nthrow new Error("late failure")\n',
+  )
+  await assert.rejects(run())
+  const saved = readJson(join(outDir, "ci-report.json"))
+  assert.equal(saved.passed, false)
+  assert.match(saved.error, /^unit /)
+  assert.match(saved.error, /# fail 1\b/)
+})
+
+test("a failed input audit also leaves a verification report", async (t) => {
+  const { outDir, report, run } = await verificationFixture(t)
+  writeFileSync(join(report.workDir, "settings.json"), "{}")
+  await assert.rejects(run(), /Changed input settings.json/)
+  const saved = readJson(join(outDir, "ci-report.json"))
+  assert.equal(saved.passed, false)
+  assert.match(saved.error, /Changed input settings.json/)
+})
+
+test("verification duration excludes factory and build time", async (t) => {
+  const { run } = await verificationFixture(t)
+  const verified = await run()
+  assert(verified.totalMs > 0 && verified.totalMs <= verified.elapsedMs)
 })
