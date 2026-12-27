@@ -47,14 +47,14 @@ async function main() {
     jobs: Number(v.jobs ?? 4),
     limit: Number(v.limit ?? 0),
   })
-  if (v.records && !v.agent && !v.model && existsSync(v.records + ".identity.json")) {
-    const identity = JSON.parse(read(v.records + ".identity.json"))
+  const seedDir = resolve(v.cold ? ".vibe/unseeded" : (v.records ?? "records"))
+  if (v.records && !v.cold && !v.agent && !v.model && existsSync(seedDir + ".identity.json")) {
+    const identity = JSON.parse(read(seedDir + ".identity.json"))
     assert(["interactive", "agent-cli"].includes(identity.provider) && Array.isArray(identity.tools))
     if (cmd === "record" && identity.provider === "agent-cli")
       throw Error("Pass the original --agent, --model and --limit to continue CLI authorship")
     author.identity = identity
   }
-  const seedDir = resolve(v.cold ? ".vibe/unseeded" : (v.records ?? "records"))
   const expectedSeedDigest = v.cold ? null : read(seedDir + ".sha256")
   if (v.cold) assert(!existsSync(seedDir))
   else {

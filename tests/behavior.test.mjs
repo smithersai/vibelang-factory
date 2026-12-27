@@ -366,7 +366,7 @@ test("a failed recording can resume without the original answer", (t) => {
   rmSync(answer)
   const previous = join(dir, "first", "records")
   assert.equal(readJson(previous + ".identity.json").model, "local-fixture")
-  assert.throws(() => record("--records", previous, "--out", "second"), /Answer required for contracts at/)
+  assert.throws(() => record("--records", previous + "/", "--out", "second"), /Answer required for contracts at/)
   const report = readJson(join(dir, "second", "run-report.json"))
   assert.equal(report.completedSteps.find((step) => step.stepId === "contracts-test")?.cache, "hit")
 })
