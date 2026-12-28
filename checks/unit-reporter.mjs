@@ -23,8 +23,13 @@ export default async function* report(events) {
       const context = (location + " " + data.name).slice(0, 300)
       process.stderr.write((context + "\n" + reason + "\n" + (stderr.get(file) ?? "")).slice(0, 2100))
     }
-    if (type === "test:summary" && data.file) {
-      summaries.push([relative(process.cwd(), data.file), data.counts])
+    if (type === "test:summary") {
+      if (data.file) {
+        summaries.push([relative(process.cwd(), data.file), data.counts])
+      } else if (data.counts.failed > 0) {
+        // Only the runner's final summary counts failures across files and nested suites.
+        process.stderr.write(`\n# fail ${data.counts.failed}\n`)
+      }
     }
     // Skipped and TODO suites do not contribute to the test counts.
     if ((type === "test:pass" || type === "test:fail") && (data.skip || data.todo)) {

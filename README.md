@@ -20,7 +20,7 @@ node factory.mjs start
 node factory.mjs start --product products/check.json
 ```
 
-Each generated test file must run at least one passing test. Failures, skips and TODOs fail the unit gate. The reporter keeps the first failure even when later tests print long logs. If verification stops, inspect the first failing command and the run directory printed under `.vibe`. For a failed gate, read `ci-report.json` there, fix the cause and rerun the checks.
+Each generated test file must run at least one passing test. Failures, skips and TODOs fail the unit gate. The reporter keeps the first failure and the runner's final failure count even when later tests print long logs. If verification stops, inspect the first failing command and the run directory printed under `.vibe`. For a failed gate, read `ci-report.json` there, fix the cause and rerun the checks.
 
 The generated compiler uses unmodified TypeScript 6.0.3. The demo lowers a publish syntax form, emits JavaScript when allowed, and maps a type error back to its original offset. The independent gate compares valid output against TypeScript and checks phase order and invalid input.
 

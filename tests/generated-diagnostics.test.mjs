@@ -28,3 +28,15 @@ test("later noisy tests cannot displace the first failure", async (t) => {
 test("module load errors retain the original diagnostic", async (t) => {
   await assert.rejects(unit(t, 'import "./absent-fixture.mjs"'), /absent-fixture\.mjs/)
 })
+
+test("the first error and the final failure count survive noisy output", async (t) => {
+  await assert.rejects(unit(t, `import test from "node:test"
+    test("first", () => { throw Error("earliest failure") })
+    test("second", () => { console.log("# fail 99"); throw Error("later failure") })
+  `), (error) => {
+    assert.match(error.message, /earliest failure/)
+    assert.match(error.message, /# fail 2\b/)
+    assert.doesNotMatch(error.message, /# fail 99/)
+    return true
+  })
+})
