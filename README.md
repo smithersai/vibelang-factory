@@ -13,7 +13,7 @@ bun install --frozen-lockfile --ignore-scripts
 bun run verify
 ```
 
-GitHub and Smithers both run `bun run verify`. After installation it works offline, compiles the factory, runs its tests and replays both recorded examples without an author. Expect `Verified` before each demo. To rerun either example after compilation, use the corresponding command below.
+GitHub runs `bun run verify`. Smithers runs its two parts, `bun run test` and `bun run build`, as separate jobs. After installation `bun run verify` works offline, compiles the factory, runs its tests and replays both recorded examples without an author. Expect `Verified` before each demo. To rerun either example after compilation, use the corresponding command below.
 
 ```sh
 node factory.mjs start

@@ -12,8 +12,14 @@ export default Flow.make("ci", {
   body: (target) => Node.all({
     test: CiJob.make("test", {
       steps: [
-        { name: "install", run: "CI=true bun install --frozen-lockfile --ignore-scripts" },
-        { name: "verify", run: "CI=true bun run verify" }
+        { name: "install", run: "CI=true bun install --frozen-lockfile" },
+        { name: "check", run: "CI=true bun run test" }
+      ]
+    }).call(target),
+    build: CiJob.make("build", {
+      steps: [
+        { name: "install", run: "CI=true bun install --frozen-lockfile" },
+        { name: "check", run: "CI=true bun run build" }
       ]
     }).call(target)
   })

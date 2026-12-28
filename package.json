@@ -32,7 +32,8 @@
     "compile": "node compile.mjs",
     "bench": "node tools/bench-plan.mjs",
     "test": "node compile.mjs && node --test tests/*.test.mjs",
-    "verify": "bun run test && node factory.mjs start && node factory.mjs start --product products/check.json",
+    "build": "node compile.mjs && node factory.mjs start && node factory.mjs start --product products/check.json",
+    "verify": "bun run test && bun run build",
     "ci": "node factory.mjs ci",
     "plan": "node factory.mjs plan",
     "start": "node factory.mjs start"
