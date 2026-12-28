@@ -64,8 +64,6 @@ export function gates(cwd, product) {
         "--test",
         "--test-reporter=" + pathToFileURL(resolve("checks/unit-reporter.mjs")).href,
         "--test-reporter-destination=stdout",
-        "--test-reporter=tap",
-        "--test-reporter-destination=stderr",
         ...files,
       )
       const { summaries, unfinished } = JSON.parse(result)
