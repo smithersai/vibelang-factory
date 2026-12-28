@@ -68,7 +68,9 @@ import { planFor } from "../factory/engine.mjs"
 
 for (const file of readdirSync("products").filter((f) => f.endsWith(".json") && f !== "default.json")) {
   const selected = JSON.parse(readFileSync(join("products", file)))
-  if (selected.scope === "repository") {
+  // Only the shipped profiles have known records and differences.
+  // Custom profiles may change any step or still await an author.
+  if (file === "repository.json") {
     test(file + " compiles its real contract, opens the test lanes and refuses incomplete CI", async (t) => {
       const dir = scratch(t)
       const args = { ...settings, product: selected }
@@ -106,7 +108,7 @@ for (const file of readdirSync("products").filter((f) => f.endsWith(".json") && 
         /cannot verify/,
       )
     })
-  } else {
+  } else if (file === "check.json") {
     test(file + " reuses every unaffected module", async () => {
       const baseline = await previewSteps(settings)
       const next = await previewSteps({ ...settings, product: selected })
@@ -115,6 +117,13 @@ for (const file of readdirSync("products").filter((f) => f.endsWith(".json") && 
         next.filter((s, i) => s.stepKey !== baseline[i].stepKey).map((s) => s.id),
         ["integration-doc", "integration-test", "integration"],
       )
+    })
+  } else {
+    test(file + " plans every declared output", async () => {
+      const rows = await previewSteps({ ...settings, product: selected })
+      assert.equal(rows.length, 1 + 3 * Object.keys(selected.files).length)
+      for (const [id, path] of Object.entries(selected.files))
+        assert.equal(rows.find((s) => s.id === id)?.path, path)
     })
   }
 }
