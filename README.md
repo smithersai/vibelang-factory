@@ -58,6 +58,17 @@ This runs the recorded CI build twice in separate empty output directories. A ch
 
 The report also compares exact relative paths and Git blob IDs against the fetched upstream commit. It includes recognized source and test extensions, excludes symlinks, dependency directories and local build caches, and lists every difference. Upstream code is never executed. Set `REQUIRE_SOURCE_PARITY=1` to exit with code 2 on any upstream source difference. Reproducing the recorded example alone does not establish full behavioral or source parity.
 
+## Benchmark offline planning
+
+After installing dependencies and running `bun run compile`, run `bun run bench` from the repository root.
+It plans all 13 actions in `products/default.json` with the pinned `records.sha256` and checks every record.
+The control (`separate`) verifies the directory before previewing. The CLI path (`combined`) verifies hits during preview and checks remaining entries before returning.
+Both must produce identical rows with every action reused. No agent runs or files are generated.
+
+The JSON reports wall and process CPU milliseconds per plan, including prompt and record reads but excluding runtime startup and output comparisons.
+After a parity check and two warmup pairs, nine pairs alternate execution order. Compare medians and ranges on the same machine and Node version.
+If verification fails, check that the product, prompts, records and digest come from the same revision.
+
 ## Tested examples
 
 <!-- smithers:examples -->
