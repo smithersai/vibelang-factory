@@ -29,7 +29,7 @@ test('two independent source trees detect changes, deletions, extras and links',
   assert.throws(()=>snapshot(b),/Unexpected link/)
 })
 
-test('comparison reads the remote tracking revision and rejects another project', t => {
+test('Docs: The comparison uses the fetched upstream revision and rejects a different repository.', t => {
   const d = mkdtempSync(join(tmpdir(),'factory-ref-'))
   t.after(()=>rmSync(d,{recursive:true,force:true}))
   const git = (...args) => execFileSync('git',['-C',d,'-c','core.hooksPath=/dev/null','-c','commit.gpgSign=false','-c','user.name=Tester','-c','user.email=test@example.invalid',...args],{encoding:'utf8'}).trim()
@@ -73,5 +73,18 @@ test('empty source maps are not considered equal', () => {
     extra: [],
     changed: [],
     equal: false
+  })
+})
+
+test('Docs: Editing only a generated test changes the comparison even when the implementation is identical.', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'factory-change-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  writeFileSync(join(dir, 'sum.mjs'), 'export const sum = (x, y) => x + y')
+  const spec = join(dir, 'sum.test.mjs')
+  writeFileSync(spec, 'assert.equal(sum(1, 2), 3)')
+  const first = snapshot(dir)
+  writeFileSync(spec, 'assert.equal(sum(1, 2), 4)')
+  assert.deepEqual(compare(first, snapshot(dir)), {
+    identical: 1, total: 2, changed: ['sum.test.mjs'], missing: [], extra: [], equal: false,
   })
 })

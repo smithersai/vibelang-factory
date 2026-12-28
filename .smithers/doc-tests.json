@@ -1,0 +1,8 @@
+{
+  "README.md": [
+    "tests/reproduce.test.mjs"
+  ],
+  "docs/architecture.md": [
+    "tests/reproduce.test.mjs"
+  ]
+}

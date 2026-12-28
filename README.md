@@ -57,3 +57,13 @@ node tools/reproduce.mjs ../vibelang
 This runs the recorded CI build twice in separate empty output directories. A changed, missing or additional generated source file fails the repeat check. The command saves both runs and a `comparison.json` in the printed evidence directory.
 
 The report also compares exact relative paths and Git blob IDs against the fetched upstream commit. It includes recognized source and test extensions, excludes symlinks, dependency directories and local build caches, and lists every difference. Upstream code is never executed. Set `REQUIRE_SOURCE_PARITY=1` to exit with code 2 on any upstream source difference. Reproducing the recorded example alone does not establish full behavioral or source parity.
+
+## Tested examples
+
+<!-- smithers:examples -->
+- The comparison uses the fetched upstream revision and rejects a different repository. [Test](tests/reproduce.test.mjs#L32)
+- Editing only a generated test changes the comparison even when the implementation is identical. [Test](tests/reproduce.test.mjs#L79)
+<!-- tests 7757f3d82bdbfe261137e82c072f1c57a6ef144647ae69a0acb69af72e8d407a -->
+<!-- /smithers:examples -->
+
+[Refresh these examples](https://github.com/smithersai/action/blob/95e3ad4ecaf677af14df86ef0fbb9805ea0f3a03/docs/README.md) after changing a linked test.

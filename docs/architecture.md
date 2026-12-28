@@ -27,3 +27,11 @@ Use `node factory.mjs plan --product products/repository.json`. The contract cov
 | [cli](../prompts/cli.md) | Expose project builds, checking, watch, running and editor startup with stable diagnostics and exit codes. | [packages/compiler/bin](https://github.com/smithersai/vibelang/tree/042095673dc4f8d3aa0517abac3d497dae801203/packages/compiler/bin) |
 | [scaffold](../prompts/scaffold.md) | Create minimal reproducible projects with explicit plugin choices and offline no-install mode. | [packages/create-vibelang](https://github.com/smithersai/vibelang/tree/042095673dc4f8d3aa0517abac3d497dae801203/packages/create-vibelang) |
 | [editors](../prompts/editors.md) | Expose thin editor configuration adapters that delegate compiler behavior to the language server. | [editors](https://github.com/smithersai/vibelang/tree/042095673dc4f8d3aa0517abac3d497dae801203/editors) |
+
+## Tested examples
+
+<!-- smithers:examples -->
+- The comparison uses the fetched upstream revision and rejects a different repository. [Test](../tests/reproduce.test.mjs#L32)
+- Editing only a generated test changes the comparison even when the implementation is identical. [Test](../tests/reproduce.test.mjs#L79)
+<!-- tests 7757f3d82bdbfe261137e82c072f1c57a6ef144647ae69a0acb69af72e8d407a -->
+<!-- /smithers:examples -->
