@@ -1,8 +1,9 @@
 import assert from "node:assert/strict"
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { join, resolve } from "node:path"
 import { test } from "node:test"
+import report from "../checks/unit-reporter.mjs"
 import { gates } from "../project.mjs"
 
 function fixture(t, files) {
@@ -51,4 +52,57 @@ test("unit retains the original failure diagnostic", async (t) => {
     "failed.test.mjs": 'import test from "node:test"; test("broken", () => { throw Error("fixture exploded") })',
   })
   await assert.rejects(unit(), /fixture exploded/)
+})
+
+test("the reporter identifies each unfinished file once across all three-result streams", async () => {
+  const files = ["a.test.mjs", "b.test.mjs"]
+  const pass = { type: "test:pass", flags: {} }
+  const outcomes = [
+    pass,
+    { type: "test:pass", flags: { skip: "deferred" } },
+    { type: "test:pass", flags: { todo: true } },
+    { type: "test:fail", flags: { todo: "known issue" } },
+  ]
+  const cases = files.flatMap((file) => outcomes.map((outcome) => ({ file, outcome })))
+  const streams = cases.flatMap((a) => cases.flatMap((b) => cases.map((c) => [a, b, c])))
+  assert.equal(streams.length, 512)
+  for (const results of streams) {
+    const events = results.map(({ file, outcome }, i) => ({
+      type: outcome.type,
+      data: { file: resolve(file), name: "case " + i, ...outcome.flags },
+    }))
+    // A file is complete exactly when every one of its cases passed unconditionally.
+    const unfinished = []
+    const summaries = []
+    for (const file of files) {
+      const local = results.filter((result) => result.file === file)
+      if (!local.length) continue
+      const passed = local.filter((result) => result.outcome === pass).length
+      if (passed !== local.length) unfinished.push(file)
+      const counts = Object.freeze({ tests: local.length, passed, failed: 0 })
+      summaries.push([file, counts])
+      events.push({ type: "test:summary", data: { file: resolve(file), counts } })
+    }
+    events.push({ type: "test:summary", data: { counts: { tests: 3, failed: 0 } } })
+    const chunks = await Array.fromAsync(report(events))
+    const actual = JSON.parse(chunks.join(""))
+    const label = JSON.stringify(results)
+    assert.deepEqual(actual.summaries, summaries, label)
+    assert.deepEqual(actual.unfinished.sort(), unfinished, label)
+  }
+})
+
+test("a failing TODO cannot displace the first real failure or inflate its count", async (t) => {
+  const unit = fixture(t, {
+    "alpha.test.mjs": passing + 'console.error("unrelated diagnostic")',
+    "beta.test.mjs": `import test from "node:test"
+test.todo("pending", () => { throw Error("expected TODO error") })
+test("broken", () => { throw Error("actual failure") })`,
+  })
+  await assert.rejects(unit(), (error) => {
+    assert.match(error.message, /beta\.test\.mjs broken[\s\S]*actual failure/)
+    assert.match(error.message, /# fail 1\b/)
+    assert.doesNotMatch(error.message, /expected TODO error|unrelated diagnostic/)
+    return true
+  })
 })
